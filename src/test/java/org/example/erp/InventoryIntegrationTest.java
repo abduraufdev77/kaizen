@@ -6,6 +6,7 @@ import org.example.erp.modules.inventory.application.actions.IssueStock;
 import org.example.erp.modules.inventory.application.actions.ListStockMovements;
 import org.example.erp.modules.inventory.application.actions.ReceiveStock;
 import org.example.erp.modules.inventory.application.commands.IssueStockCommand;
+import org.example.erp.modules.inventory.application.enums.StockIssue;
 import org.example.erp.modules.inventory.application.commands.ReceiveStockCommand;
 import org.example.erp.modules.inventory.application.dto.ProductDTO;
 import org.example.erp.modules.inventory.application.dto.StockMovementDTO;
@@ -113,7 +114,7 @@ class InventoryIntegrationTest {
         assertEquals(0, n("2100").compareTo(afterReceipts.averageCost()));
         assertEquals(0, n("315000.00").compareTo(afterReceipts.stockValue()));
 
-        BigDecimal issuedAt = issueStock.handle(new IssueStockCommand(rice, n("60"), "INV-1", day.plusDays(1)));
+        BigDecimal issuedAt = issueStock.handle(new IssueStockCommand(rice, n("60"), StockIssue.SALE, "INV-1", day.plusDays(1)));
         assertEquals(0, n("2100").compareTo(issuedAt), "goods leave stock at the average cost");
         ProductDTO afterIssue = findProduct.handle(rice);
         assertEquals(0, n("90").compareTo(afterIssue.quantity()));
@@ -129,7 +130,7 @@ class InventoryIntegrationTest {
         long oil = createProduct("OL-1", "Oil", UnitOfMeasure.PCS);
         receiveStock.handle(new ReceiveStockCommand(oil, n("5"), n("12000"), StockReceipt.PURCHASE, "PO-9", LocalDate.now()));
 
-        assertThrows(BusinessRuleException.class, () -> issueStock.handle(new IssueStockCommand(oil, n("6"), "INV-9", LocalDate.now())));
+        assertThrows(BusinessRuleException.class, () -> issueStock.handle(new IssueStockCommand(oil, n("6"), StockIssue.SALE, "INV-9", LocalDate.now())));
 
         assertEquals(0, n("5").compareTo(findProduct.handle(oil).quantity()));
         assertEquals(1, listMovements.handle(oil).size());
@@ -140,7 +141,7 @@ class InventoryIntegrationTest {
         long salt = createProduct("SL-1", "Salt", UnitOfMeasure.KG);
         LocalDate day = LocalDate.of(2026, 9, 15);
         receiveStock.handle(new ReceiveStockCommand(salt, n("40"), n("500"), StockReceipt.PURCHASE, "PO-77", day));
-        issueStock.handle(new IssueStockCommand(salt, n("15"), "INV-77", day.plusDays(2)));
+        issueStock.handle(new IssueStockCommand(salt, n("15"), StockIssue.SALE, "INV-77", day.plusDays(2)));
 
         List<StockMovementDTO> history = listMovements.handle(salt);
         assertEquals(2, history.size());

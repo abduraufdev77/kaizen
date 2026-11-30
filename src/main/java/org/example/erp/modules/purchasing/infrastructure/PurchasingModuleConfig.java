@@ -2,10 +2,13 @@ package org.example.erp.modules.purchasing.infrastructure;
 
 import org.example.erp.modules.purchasing.application.actions.*;
 import org.example.erp.modules.purchasing.application.contracts.PurchasableProducts;
+import org.example.erp.modules.purchasing.application.contracts.ReturnedStockIssuer;
 import org.example.erp.modules.purchasing.application.contracts.StockReceiver;
 import org.example.erp.modules.purchasing.application.contracts.SupplierDirectory;
 import org.example.erp.modules.purchasing.domain.PurchaseOrderNumberSequence;
 import org.example.erp.modules.purchasing.domain.PurchaseOrderRepository;
+import org.example.erp.modules.purchasing.domain.PurchaseReturnNumberSequence;
+import org.example.erp.modules.purchasing.domain.PurchaseReturnRepository;
 import org.example.erp.modules.purchasing.domain.SupplierPaymentRepository;
 import org.example.erp.platform.CurrentActor;
 import org.example.erp.platform.IntegrationEventPublisher;
@@ -66,5 +69,18 @@ public class PurchasingModuleConfig {
     @Bean
     ListSupplierPayments listSupplierPayments(SupplierPaymentRepository payments) {
         return new ListSupplierPayments(payments);
+    }
+
+    @Bean
+    ReturnGoodsToSupplier returnGoodsToSupplier(PurchaseOrderRepository orders, PurchaseReturnRepository returns,
+                                                PurchaseReturnNumberSequence numbers, ReturnedStockIssuer stock,
+                                                IntegrationEventPublisher events, TransactionRunner tx, CurrentActor actor,
+                                                Clock clock) {
+        return new ReturnGoodsToSupplier(orders, returns, numbers, stock, events, tx, actor, clock);
+    }
+
+    @Bean
+    ListPurchaseReturns listPurchaseReturns(PurchaseReturnRepository returns) {
+        return new ListPurchaseReturns(returns);
     }
 }

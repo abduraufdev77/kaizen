@@ -21,4 +21,6 @@ class PurchaseOrderLineRecord {
     private BigDecimal quantity;
     @Column(precision = 19, scale = 4)
     private BigDecimal unitCost;
+    @Column(precision = 19, scale = 3)
+    private BigDecimal returnedQuantity;
 }

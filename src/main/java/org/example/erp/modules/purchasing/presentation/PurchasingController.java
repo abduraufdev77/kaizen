@@ -6,8 +6,10 @@ import jakarta.validation.constraints.NotNull;
 import org.example.erp.modules.purchasing.application.actions.*;
 import org.example.erp.modules.purchasing.application.commands.CreatePurchaseOrderCommand;
 import org.example.erp.modules.purchasing.application.commands.RecordSupplierPaymentCommand;
+import org.example.erp.modules.purchasing.application.commands.ReturnGoodsCommand;
 import org.example.erp.modules.purchasing.application.dto.PurchaseOrderDTO;
 import org.example.erp.modules.purchasing.application.dto.PurchaseReportRowDTO;
+import org.example.erp.modules.purchasing.application.dto.PurchaseReturnDTO;
 import org.example.erp.modules.purchasing.application.dto.SupplierPaymentDTO;
 import org.example.erp.modules.purchasing.application.enums.PaymentChannel;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -29,10 +31,13 @@ class PurchasingController {
     private final RecordSupplierPayment recordPayment;
     private final ListSupplierPayments listPayments;
     private final GetPurchaseReport purchaseReport;
+    private final ReturnGoodsToSupplier returnGoods;
+    private final ListPurchaseReturns listReturns;
 
     PurchasingController(CreatePurchaseOrder createOrder, ConfirmPurchaseOrder confirmOrder, ReceivePurchaseOrder receiveOrder,
                          CancelPurchaseOrder cancelOrder, FindPurchaseOrder findOrder, ListPurchaseOrders listOrders,
-                         RecordSupplierPayment recordPayment, ListSupplierPayments listPayments, GetPurchaseReport purchaseReport) {
+                         RecordSupplierPayment recordPayment, ListSupplierPayments listPayments, GetPurchaseReport purchaseReport,
+                         ReturnGoodsToSupplier returnGoods, ListPurchaseReturns listReturns) {
         this.createOrder = createOrder;
         this.confirmOrder = confirmOrder;
         this.receiveOrder = receiveOrder;
@@ -42,6 +47,8 @@ class PurchasingController {
         this.recordPayment = recordPayment;
         this.listPayments = listPayments;
         this.purchaseReport = purchaseReport;
+        this.returnGoods = returnGoods;
+        this.listReturns = listReturns;
     }
 
     record ItemRequest(@NotNull Long productId, @NotNull BigDecimal quantity, @NotNull BigDecimal unitCost) {}
@@ -49,6 +56,10 @@ class PurchasingController {
     record OrderRequest(@NotNull Long supplierId, LocalDate date, @NotEmpty @Valid List<ItemRequest> items) {}
 
     record ReceiveRequest(LocalDate date) {}
+
+    record ReturnItemRequest(@NotNull Long productId, @NotNull BigDecimal quantity) {}
+
+    record ReturnRequest(LocalDate date, String reason, @NotEmpty @Valid List<ReturnItemRequest> items) {}
 
     record PaymentRequest(@NotNull Long supplierId, Long orderId, @NotNull BigDecimal amount,
                           @NotNull PaymentChannel method, LocalDate date, String note) {}
@@ -83,6 +94,17 @@ class PurchasingController {
     @PostMapping("/orders/{id}/cancel")
     PurchaseOrderDTO cancel(@PathVariable long id) {
         return cancelOrder.handle(id);
+    }
+
+    @PostMapping("/orders/{id}/returns")
+    PurchaseReturnDTO returnGoods(@PathVariable long id, @RequestBody @Valid ReturnRequest r) {
+        return returnGoods.handle(new ReturnGoodsCommand(id, r.date(), r.reason(),
+                r.items().stream().map(i -> new ReturnGoodsCommand.Item(i.productId(), i.quantity())).toList()));
+    }
+
+    @GetMapping("/returns")
+    List<PurchaseReturnDTO> returns(@RequestParam(required = false) Long orderId) {
+        return listReturns.handle(orderId);
     }
 
     @GetMapping("/payments")

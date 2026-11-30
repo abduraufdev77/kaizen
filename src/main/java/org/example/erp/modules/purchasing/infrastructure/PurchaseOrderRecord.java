@@ -26,6 +26,8 @@ class PurchaseOrderRecord {
     private LocalDate receivedDate;
     @Column(precision = 19, scale = 2)
     private BigDecimal paid;
+    @Column(precision = 19, scale = 2)
+    private BigDecimal returned;
     private String createdBy;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)

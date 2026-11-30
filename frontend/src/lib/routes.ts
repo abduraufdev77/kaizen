@@ -33,6 +33,7 @@ const paths = {
   'purchase.orders.new': '/purchase/orders/new',
   'purchase.orders.show': '/purchase/orders/:id',
   'purchase.payments': '/purchase/payments',
+  'purchase.returns': '/purchase/returns',
   'purchase.vendors': '/purchase/vendors',
   'expenses.expenses': '/expenses',
   'expenses.income': '/expenses/income',
