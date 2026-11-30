@@ -98,7 +98,8 @@ First production release.
 - Architecture tests that enforce module boundaries, and a lint rule that blocks cross-module frontend imports.
 - Requirements document, sprint plan and Jira helper script.
 
-[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.4.0...v1.5.0
 [1.3.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.2.0...v1.3.0
 [1.0.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.1...v1.0.0
 [0.3.1]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.0...v0.3.1
