@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import javax.sql.DataSource;
 
 /**
- * Lets databases created before PURCHASE and SALES_RETURN movements existed store them. Depends on the
+ * Lets databases created before PURCHASE, SALES_RETURN and PURCHASE_RETURN movements existed store them. Depends on the
  * EntityManagerFactory so it runs after Hibernate has updated the schema.
  */
 @Component

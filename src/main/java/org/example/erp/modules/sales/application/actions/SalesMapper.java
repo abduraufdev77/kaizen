@@ -16,14 +16,14 @@ final class SalesMapper {
 
     static InvoiceDTO toDto(Invoice i) {
         return new InvoiceDTO(i.getId(), i.getNumber(), i.getCustomerId(), i.getCustomerName(), i.getInvoiceDate(),
-                i.getTotal(), i.getCost(), i.getPaid(), i.getCredited(), i.outstanding(), progress(i), i.getCreatedBy(),
+                i.getDueDate(), i.getTotal(), i.getCost(), i.getPaid(), i.getCredited(), i.outstanding(), progress(i), i.getCreatedBy(),
                 i.getLines().stream().map(l -> new InvoiceLineDTO(l.productId(), l.productName(), l.unit(), l.quantity(),
                         l.unitPrice(), l.lineTotal(), l.returnedQuantity(), l.returnable())).toList());
     }
 
     private static PaymentProgress progress(Invoice i) {
         if (i.outstanding().signum() == 0) return i.isFullyReturned() ? PaymentProgress.CREDITED : PaymentProgress.PAID;
-        return i.getPaid().signum() == 0 && i.getCredited().signum() == 0 ? PaymentProgress.UNPAID : PaymentProgress.PARTIAL;
+        return i.getPaid().signum() == 0 ? PaymentProgress.UNPAID : PaymentProgress.PARTIAL;
     }
 
     static CreditNoteDTO toDto(CreditNote c) {

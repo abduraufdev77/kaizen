@@ -35,6 +35,7 @@ class JpaInvoiceRepository implements InvoiceRepository {
         r.setCustomerId(i.getCustomerId());
         r.setCustomerName(i.getCustomerName());
         r.setInvoiceDate(i.getInvoiceDate());
+        r.setDueDate(i.getDueDate());
         r.setPaid(i.getPaid());
         r.setCredited(i.getCredited());
         r.setCreatedBy(i.getCreatedBy());
@@ -64,8 +65,8 @@ class JpaInvoiceRepository implements InvoiceRepository {
                 .map(l -> new InvoiceLine(l.getProductId(), l.getProductName(), l.getUnit(), l.getQuantity(), l.getUnitPrice(),
                         l.getUnitCost(), orZero(l.getReturnedQuantity(), 3)))
                 .toList();
-        return Invoice.restore(r.getId(), r.getNumber(), r.getCustomerId(), r.getCustomerName(), r.getInvoiceDate(), lines,
-                r.getPaid(), orZero(r.getCredited(), 2), r.getCreatedBy());
+        return Invoice.restore(r.getId(), r.getNumber(), r.getCustomerId(), r.getCustomerName(), r.getInvoiceDate(),
+                r.getDueDate(), lines, r.getPaid(), orZero(r.getCredited(), 2), r.getCreatedBy());
     }
 
     /** Columns added after the first release are null on older rows. */

@@ -15,6 +15,38 @@ Story IDs (ACC-1, SAL-2, ...) refer to `ERP_Requirements_Team_Kaizen.pdf`.
 ### Added
 
 - Show/hide password button on the login page.
+## [1.2.0] - 2026-11-30
+
+### Added
+
+- Due date on sales invoices, 30 days after the invoice date unless another date is chosen. It cannot be before the invoice date. Existing invoices use the same 30-day default (SAL-9).
+- Overdue badge on unpaid invoices past their due date, and an Overdue filter in the invoice list (SAL-9).
+- Receivables aging report under Sales > Reporting: what each customer owes today, split into not due, 1-30, 31-60, 61-90 and over 90 days late. Advances and overpayments are shown as credit, and the net amount is what is owed after credit. Includes Excel export and Print / PDF (SAL-9).
+
+### Changed
+
+- Reporting in the Sales app is now a menu with Sales analysis and Receivables aging.
+
+## [1.1.1] - 2026-11-30
+
+### Fixed
+
+- Purchase orders and sales invoices showed "Partially paid" after a return or credit note even when nothing had been paid. The payment status now counts only real payments: such a document stays "Not paid" until a payment is registered. A document settled by payments and returns together still shows as paid, and one whose goods were all returned still shows "Returned" or "Credited".
+
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- Purchase returns to the vendor (PUR-6). A received purchase order gets a "Return goods" action: pick quantities and a reason, and a numbered return (`DN-00001`) is recorded. A return can't exceed what was received minus earlier returns, and can't be dated before the receipt.
+- Returned goods leave stock as a new "Vendor return" stock movement at the product's average cost. The vendor credits the purchase cost, so the order's amount due drops by that value; any difference between the two goes to Inventory Loss / Adjustment.
+- Each return posts one balanced journal entry of the new "Vendor return" kind: debit Accounts Payable for that vendor, credit Inventory. The period lock and the audit log apply to it.
+- Vendor returns list in the Purchase app, with search, grouping and Excel/PDF export, and a Returns tab and counter on each purchase order.
+- `POST /api/purchase/orders/{id}/returns` and `GET /api/purchase/returns`.
+- "Returned" payment status for an order whose goods were all sent back.
+
+### Changed
+
+- Purchase order responses include `returned` on the order and `returnedQuantity` and `returnable` on each line. The amount due is now total − paid − returned.
 
 ## [1.0.0] - 2026-11-23
 
@@ -100,6 +132,9 @@ First production release.
 
 [Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.3.0...HEAD
 [1.3.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.1...v1.0.0
 [0.3.1]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.2.0...v0.3.0

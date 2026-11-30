@@ -28,7 +28,7 @@ class GetPurchaseReportTest {
     private static PurchaseOrder order(long id, long supplierId, String supplier, PurchaseOrderStatus status, LocalDate received,
                                        PurchaseOrderLine... lines) {
         return PurchaseOrder.restore(id, "PO-%05d".formatted(id), supplierId, supplier, LocalDate.of(2026, 9, 1), List.of(lines),
-                status, received, BigDecimal.ZERO, "manager");
+                status, received, BigDecimal.ZERO, BigDecimal.ZERO, "manager");
     }
 
     private static final PurchaseOrderLine FLOUR_LINE = new PurchaseOrderLine(FLOUR, "Flour", "KG", n("100"), n("2000"));

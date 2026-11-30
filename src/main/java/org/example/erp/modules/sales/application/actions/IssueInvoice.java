@@ -67,7 +67,8 @@ public final class IssueInvoice {
                 lines.add(new InvoiceLine(product.id(), product.name(), product.unit(), quantity, price, unitCost));
             }
 
-            Invoice saved = invoices.save(Invoice.issue(number, customer.id(), customer.name(), date, lines, actor.username()));
+            Invoice saved = invoices.save(Invoice.issue(number, customer.id(), customer.name(), date, c.dueDate(),
+                    lines, actor.username()));
             events.publish(new InvoiceIssued(saved.getNumber(), saved.getCustomerId(), saved.getCustomerName(),
                     saved.getInvoiceDate(), saved.getTotal(), saved.getCost()));
             return SalesMapper.toDto(saved);

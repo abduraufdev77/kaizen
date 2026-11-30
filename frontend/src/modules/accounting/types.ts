@@ -19,6 +19,7 @@ export const EntryKind = {
   EXPENSE: 'EXPENSE',
   OTHER_INCOME: 'OTHER_INCOME',
   PAYROLL: 'PAYROLL',
+  PURCHASE_RETURN: 'PURCHASE_RETURN',
 } as const;
 export type EntryKind = (typeof EntryKind)[keyof typeof EntryKind];
 

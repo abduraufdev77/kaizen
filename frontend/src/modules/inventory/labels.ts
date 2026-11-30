@@ -12,4 +12,5 @@ export const MOVEMENT: Record<MovementKind, { label: string; tone: Tone }> = {
   [MovementKind.SALE]: { label: __('Delivery'), tone: 'blue' },
   [MovementKind.PURCHASE]: { label: __('Receipt'), tone: 'green' },
   [MovementKind.SALES_RETURN]: { label: __('Return'), tone: 'purple' },
+  [MovementKind.PURCHASE_RETURN]: { label: __('Vendor return'), tone: 'red' },
 };
