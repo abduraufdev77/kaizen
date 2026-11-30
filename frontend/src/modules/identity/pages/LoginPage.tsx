@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../../lib/http';
@@ -12,6 +13,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   if (user !== null) return <Navigate to={route('home')} replace />;
 
@@ -43,7 +45,18 @@ export function LoginPage() {
           </div>
           <div>
             <label className="label" htmlFor="password">{__('Password')}</label>
-            <input id="password" type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+            <div className="relative">
+              <input id="password" type={showPassword ? 'text' : 'password'} className="input pr-10" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-gray-800"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? __('Hide password') : __('Show password')}
+                title={showPassword ? __('Hide password') : __('Show password')}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
           {error !== null && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           <button className="btn w-full py-2" disabled={processing}>{processing ? __('Logging in…') : __('Log in')}</button>
