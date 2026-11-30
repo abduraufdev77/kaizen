@@ -23,7 +23,7 @@ final class SalesMapper {
 
     private static PaymentProgress progress(Invoice i) {
         if (i.outstanding().signum() == 0) return i.isFullyReturned() ? PaymentProgress.CREDITED : PaymentProgress.PAID;
-        return i.getPaid().signum() == 0 && i.getCredited().signum() == 0 ? PaymentProgress.UNPAID : PaymentProgress.PARTIAL;
+        return i.getPaid().signum() == 0 ? PaymentProgress.UNPAID : PaymentProgress.PARTIAL;
     }
 
     static CreditNoteDTO toDto(CreditNote c) {

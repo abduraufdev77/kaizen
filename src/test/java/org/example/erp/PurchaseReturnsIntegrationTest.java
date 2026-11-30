@@ -118,7 +118,7 @@ class PurchaseReturnsIntegrationTest {
         PurchaseOrderDTO order = findOrder.handle(first.id());
         assertEquals(0, n("100000").compareTo(order.returned()));
         assertEquals(0, n("100000").compareTo(order.outstanding()));
-        assertEquals(PaymentProgress.PARTIAL, order.paymentStatus());
+        assertEquals(PaymentProgress.UNPAID, order.paymentStatus(), "a return is not a payment");
         assertEquals(0, n("50").compareTo(order.lines().getFirst().returnable()));
 
         TrialBalanceDTO after = trialBalance.handle();
@@ -128,6 +128,11 @@ class PurchaseReturnsIntegrationTest {
         assertEquals(0, n("10000").compareTo(balanceOf(after, "5200").subtract(balanceOf(before, "5200"))),
                 "stock left at 2,200/kg but the supplier credits only 2,000/kg");
         assertEquals(0, n("-340000").compareTo(partnerBalance.handle(grainCo, LedgerRole.PAYABLE)));
+
+        recordPayment.handle(new RecordSupplierPaymentCommand(grainCo, first.id(), n("30000"), PaymentChannel.BANK, null, null));
+        assertEquals(PaymentProgress.PARTIAL, findOrder.handle(first.id()).paymentStatus());
+        recordPayment.handle(new RecordSupplierPaymentCommand(grainCo, first.id(), n("70000"), PaymentChannel.BANK, null, null));
+        assertEquals(PaymentProgress.PAID, findOrder.handle(first.id()).paymentStatus(), "paid plus returned settles the order");
     }
 
     @Test
