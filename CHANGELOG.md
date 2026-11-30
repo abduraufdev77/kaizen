@@ -1,0 +1,100 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Versions up to 1.0.0 were reconstructed from the commit history after the fact.
+Story IDs (ACC-1, SAL-2, ...) refer to `ERP_Requirements_Team_Kaizen.pdf`.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-23
+
+First production release.
+
+### Added
+
+- CI workflow: every pull request into `main` must pass the backend build and tests (`mvn verify`) and the frontend lint and build.
+- CD: every merge into `main` publishes Docker images to GitHub Container Registry, tagged `latest` and with the commit SHA, then deploys that commit to the production server over SSH and health-checks it.
+- GitHub issue forms for user stories, bug reports and technical tasks, with module/epic and priority fields matching the requirements document. Blank issues are disabled.
+- Pull request template with linked issue, test notes and the Definition of Done checklist.
+- `CODEOWNERS` file assigning reviewers for backend, frontend and DevOps paths.
+
+### Changed
+
+- The web container's port is bound to `127.0.0.1` only, so it is reachable only through the host's reverse proxy.
+
+### Removed
+
+- IntelliJ IDEA project files (`.idea/`) are no longer tracked.
+
+## [0.3.1] - 2026-10-26
+
+### Fixed
+
+- API requests proxied by nginx were rejected by the backend's CORS check; the proxy now clears the `Origin` header.
+- `setup.sh` is now executable.
+- Stale `peer` flags removed from the frontend lock file.
+
+## [0.3.0] - 2026-10-25
+
+### Added
+
+- Audit module that records changes from every module, with an audit log page in Settings visible to the CEO only (REP-5).
+- Integration tests for login and role access, partners, inventory and the audit trail (REP-1).
+- Expenses module: expense and income categories mapped to ledger accounts, expense and other-income records paid in cash or by bank, cancellation with a reversing entry, and a by-category period report (EXP-1..4).
+- Accounts 4100 Other Income and 6100-6900 expense accounts; missing standard accounts are created at start-up.
+- Employees module: employee records, a salary sub-ledger of accruals, bonuses, payments, advances and deductions with a running balance, monthly payroll run, and period statements with opening and closing balances (EMP-1..5).
+- Accounts 2100 Salaries Payable and 6500 Salary Expense.
+- Purchase report by date, vendor and product, with breakdowns by vendor, product or month (PUR-5).
+- Profit and loss, balance sheet and cash flow statements with date filters and period presets (FIN-1, FIN-2, FIN-3).
+- Accounting dashboard figures for cash, bank, revenue, expenses and profit with a month/year toggle (REP-3).
+- Excel (.xlsx) export and Print / PDF for reports, ledgers, the trial balance and the main lists (REP-4).
+
+## [0.2.0] - 2026-10-25
+
+### Added
+
+- Docker setup (`Dockerfile`, `docker-compose.yml`, frontend nginx image) and a `setup.sh` script.
+- UI kit with control panel, list view, form sheet, dialogs and toasts.
+- App shell with an app launcher and per-app menus, and a Contacts app for customers and suppliers.
+- Low-stock alerts, reorder levels and stock receipts (INV-5).
+- Sales credit notes (SAL-6).
+- Accounting period close and lock (ACC-6).
+- Purchasing module: supplier records, purchase orders, goods receipt that increases stock and posts the supplier liability, and supplier payments (PUR-1..4).
+- Accounting dashboard.
+- README with setup and usage instructions.
+
+### Changed
+
+- Journal entries reworked into list and form views, with reversal from the form (ACC-5).
+- Company and partner ledgers, trial balance and the invoice form reworked (ACC-3, SAL-2).
+- Sales payments, customers and the sales report reworked.
+- Login and user management pages restyled (ACC-4).
+
+### Fixed
+
+- Jira helper script.
+
+## [0.1.0] - 2026-10-12
+
+### Added
+
+- Spring Boot backend with a modular domain / application / infrastructure / presentation layout, and a React + TypeScript + Tailwind frontend.
+- JWT login with CEO, Manager and Accountant roles, and user management for the CEO (ACC-4).
+- Partners (customers and suppliers).
+- Accounting: chart of accounts, journal entries that reject unbalanced postings, reversal entries, company and partner ledgers, and a trial balance (ACC-1, ACC-2, ACC-3, ACC-5).
+- Inventory: products, stock quantity and value at weighted-average cost, stock movement history and manual adjustments with a reason (INV-1..4).
+- Sales: customer records and balances, invoices that reduce stock and post revenue and cost, customer payments by cash or bank, and a sales report (SAL-1..5).
+- Composition layer that posts invoices, payments and stock adjustments to the ledger.
+- Architecture tests that enforce module boundaries, and a lint rule that blocks cross-module frontend imports.
+- Requirements document, sprint plan and Jira helper script.
+
+[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.1...v1.0.0
+[0.3.1]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/ollayorbek0833/kaizen/releases/tag/v0.1.0
