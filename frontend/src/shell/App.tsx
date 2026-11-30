@@ -14,9 +14,15 @@ const findApp = (pathname: string): AppDefinition | undefined =>
   APPS.find((app) => app.routes.some((r) => matchPath({ path: routePattern(r.name), end: true }, pathname)));
 
 function Shell() {
-  const { user, loading } = useSession();
+  const { user, loading, unreachable } = useSession();
   const { pathname } = useLocation();
-  if (loading) return <p className="p-6 text-gray-500">{__('Loading…')}</p>;
+  if (loading) {
+    return (
+      <p className="p-6 text-gray-500" role="status">
+        {unreachable ? __('Can’t reach the server. Trying again…') : __('Loading…')}
+      </p>
+    );
+  }
   if (user === null) return <Navigate to={route('login')} replace />;
 
   const currentApp = findApp(pathname);
