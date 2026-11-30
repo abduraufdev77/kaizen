@@ -65,4 +65,9 @@ public class SalesModuleConfig {
     GetSalesReport getSalesReport(InvoiceRepository invoices) {
         return new GetSalesReport(invoices);
     }
+
+    @Bean
+    GetReceivablesAging getReceivablesAging(InvoiceRepository invoices, PaymentRepository payments, Clock clock) {
+        return new GetReceivablesAging(invoices, payments, clock);
+    }
 }

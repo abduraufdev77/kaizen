@@ -10,6 +10,7 @@ import org.example.erp.modules.sales.application.commands.RecordPaymentCommand;
 import org.example.erp.modules.sales.application.dto.CreditNoteDTO;
 import org.example.erp.modules.sales.application.dto.InvoiceDTO;
 import org.example.erp.modules.sales.application.dto.PaymentDTO;
+import org.example.erp.modules.sales.application.dto.ReceivablesAgingRowDTO;
 import org.example.erp.modules.sales.application.dto.SalesReportRowDTO;
 import org.example.erp.modules.sales.application.enums.PaymentChannel;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -30,10 +31,12 @@ class SalesController {
     private final FindInvoice findInvoice;
     private final IssueCreditNote issueCreditNote;
     private final ListCreditNotes listCreditNotes;
+    private final GetReceivablesAging receivablesAging;
 
     SalesController(IssueInvoice issueInvoice, RecordPayment recordPayment, ListInvoices listInvoices,
                     ListPayments listPayments, GetSalesReport salesReport, FindInvoice findInvoice,
-                    IssueCreditNote issueCreditNote, ListCreditNotes listCreditNotes) {
+                    IssueCreditNote issueCreditNote, ListCreditNotes listCreditNotes,
+                    GetReceivablesAging receivablesAging) {
         this.issueInvoice = issueInvoice;
         this.recordPayment = recordPayment;
         this.listInvoices = listInvoices;
@@ -42,11 +45,13 @@ class SalesController {
         this.findInvoice = findInvoice;
         this.issueCreditNote = issueCreditNote;
         this.listCreditNotes = listCreditNotes;
+        this.receivablesAging = receivablesAging;
     }
 
     record ItemRequest(@NotNull Long productId, @NotNull BigDecimal quantity, BigDecimal unitPrice) {}
 
-    record InvoiceRequest(@NotNull Long customerId, LocalDate date, @NotEmpty @Valid List<ItemRequest> items) {}
+    record InvoiceRequest(@NotNull Long customerId, LocalDate date, LocalDate dueDate,
+                          @NotEmpty @Valid List<ItemRequest> items) {}
 
     record PaymentRequest(@NotNull Long customerId, Long invoiceId, @NotNull BigDecimal amount,
                           @NotNull PaymentChannel method, LocalDate date, String note) {}
@@ -62,7 +67,7 @@ class SalesController {
 
     @PostMapping("/invoices")
     InvoiceDTO issue(@RequestBody @Valid InvoiceRequest r) {
-        return issueInvoice.handle(new IssueInvoiceCommand(r.customerId(), r.date(),
+        return issueInvoice.handle(new IssueInvoiceCommand(r.customerId(), r.date(), r.dueDate(),
                 r.items().stream().map(i -> new IssueInvoiceCommand.Item(i.productId(), i.quantity(), i.unitPrice())).toList()));
     }
 
@@ -98,5 +103,10 @@ class SalesController {
                                    @RequestParam(required = false) Long customerId,
                                    @RequestParam(required = false) Long productId) {
         return salesReport.handle(from, to, customerId, productId);
+    }
+
+    @GetMapping("/receivables-aging")
+    List<ReceivablesAgingRowDTO> receivablesAging() {
+        return receivablesAging.handle();
     }
 }

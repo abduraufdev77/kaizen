@@ -14,6 +14,7 @@ import { salesApi } from '../api';
 import { CreditNoteDialog } from '../components/CreditNoteDialog';
 import { RegisterPaymentDialog } from '../components/RegisterPaymentDialog';
 import { CHANNEL_LABEL, STATUS } from '../labels';
+import { isOverdue } from '../overdue';
 import { PaymentProgress, type Invoice, type ProductOption } from '../types';
 
 type Stage = 'draft' | 'posted';
@@ -52,6 +53,7 @@ function NewInvoice() {
   const { data: products } = useLoad(salesApi.productOptions, []);
   const [customerId, setCustomerId] = useState<number | null>(null);
   const [invoiceDate, setInvoiceDate] = useState(today());
+  const [dueDate, setDueDate] = useState('');
   const [lines, setLines] = useState<LineDraft[]>([emptyLine()]);
   const [processing, setProcessing] = useState(false);
 
@@ -70,6 +72,7 @@ function NewInvoice() {
       created = await salesApi.issueInvoice({
         customerId: customerId!,
         date: invoiceDate,
+        dueDate: dueDate === '' ? undefined : dueDate,
         items: filled.map((l) => ({ productId: l.productId!, quantity: Number(l.quantity), unitPrice: l.unitPrice === '' ? undefined : Number(l.unitPrice) })),
       });
     });
@@ -80,7 +83,8 @@ function NewInvoice() {
     }
   };
 
-  const canConfirm = customerId !== null && filled.length > 0 && filled.every((l) => Number(l.quantity) > 0) && !processing;
+  const dueTooEarly = dueDate !== '' && dueDate < invoiceDate;
+  const canConfirm = !dueTooEarly && customerId !== null && filled.length > 0 && filled.every((l) => Number(l.quantity) > 0) && !processing;
 
   return (
     <>
@@ -107,6 +111,12 @@ function NewInvoice() {
           <FieldGroup>
             <Field label={__('Invoice date')} htmlFor="inv-date">
               <input id="inv-date" type="date" className="o-input" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
+            </Field>
+            <Field label={__('Due date')} htmlFor="inv-due">
+              <input id="inv-due" type="date" className="o-input" min={invoiceDate} value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-describedby="inv-due-hint" />
+              <p id="inv-due-hint" className={`mt-1 text-xs ${dueTooEarly ? 'text-red-600' : 'text-gray-500'}`}>
+                {dueTooEarly ? __('Must not be before the invoice date') : __('30 days after the invoice date if left empty')}
+              </p>
             </Field>
           </FieldGroup>
         </Columns>
@@ -209,6 +219,12 @@ function ExistingInvoice({ id }: { id: number }) {
           </FieldGroup>
           <FieldGroup>
             <Field label={__('Invoice date')}>{formatDate(invoice.invoiceDate)}</Field>
+            <Field label={__('Due date')}>
+              <span className="inline-flex items-center gap-2">
+                {formatDate(invoice.dueDate)}
+                {isOverdue(invoice) && <Badge tone="red">{__('Overdue')}</Badge>}
+              </span>
+            </Field>
             <Field label={__('Payment status')}><Badge tone={STATUS[invoice.status].tone}>{STATUS[invoice.status].label}</Badge></Field>
           </FieldGroup>
         </Columns>

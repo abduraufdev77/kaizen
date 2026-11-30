@@ -38,6 +38,7 @@ import { CustomersPage } from '../modules/sales/pages/CustomersPage';
 import { InvoiceFormPage } from '../modules/sales/pages/InvoiceFormPage';
 import { InvoicesPage } from '../modules/sales/pages/InvoicesPage';
 import { PaymentsPage } from '../modules/sales/pages/PaymentsPage';
+import { ReceivablesAgingPage } from '../modules/sales/pages/ReceivablesAgingPage';
 import { SalesReportPage } from '../modules/sales/pages/SalesReportPage';
 
 export const ROLE_LABEL: Record<UserRole, string> = {
@@ -97,7 +98,13 @@ export const APPS: readonly AppDefinition[] = [
         ],
       },
       { label: __('Customers'), name: 'sales.customers' },
-      { label: __('Reporting'), name: 'sales.report' },
+      {
+        label: __('Reporting'),
+        children: [
+          { label: __('Sales analysis'), name: 'sales.report' },
+          { label: __('Receivables aging'), name: 'sales.receivables-aging' },
+        ],
+      },
     ],
     routes: [
       { name: 'sales.invoices', element: <InvoicesPage /> },
@@ -107,6 +114,7 @@ export const APPS: readonly AppDefinition[] = [
       { name: 'sales.payments', element: <PaymentsPage /> },
       { name: 'sales.customers', element: <CustomersPage /> },
       { name: 'sales.report', element: <SalesReportPage /> },
+      { name: 'sales.receivables-aging', element: <ReceivablesAgingPage /> },
     ],
   },
   {

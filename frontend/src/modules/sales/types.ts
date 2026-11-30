@@ -22,6 +22,7 @@ export interface Invoice {
   customerId: number;
   customerName: string;
   invoiceDate: string;
+  dueDate: string;
   total: number;
   cost: number;
   paid: number;
@@ -73,6 +74,21 @@ export interface SalesReportRow {
   total: number;
 }
 
+/** Open balances by days past the due date; net = total - credit. */
+export interface ReceivablesAgingRow {
+  customerId: number;
+  customer: string;
+  notDue: number;
+  days1To30: number;
+  days31To60: number;
+  days61To90: number;
+  over90: number;
+  total: number;
+  /** Advances and overpayments, which are not matched to an invoice. */
+  credit: number;
+  net: number;
+}
+
 /** Minimal views of other modules' data, fetched over HTTP so the sales module has no code dependency on them. */
 export interface CustomerOption {
   id: number;
@@ -94,6 +110,8 @@ export interface ProductOption {
 export interface InvoiceInput {
   customerId: number;
   date: string;
+  /** 30 days after the invoice date when left out. */
+  dueDate?: string;
   items: { productId: number; quantity: number; unitPrice?: number }[];
 }
 
