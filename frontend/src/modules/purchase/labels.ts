@@ -13,6 +13,7 @@ export const PAYMENT_STATUS: Record<PaymentProgress, { label: string; tone: Tone
   [PaymentProgress.UNPAID]: { label: __('Not paid'), tone: 'red' },
   [PaymentProgress.PARTIAL]: { label: __('Partially paid'), tone: 'yellow' },
   [PaymentProgress.PAID]: { label: __('Paid'), tone: 'green' },
+  [PaymentProgress.RETURNED]: { label: __('Returned'), tone: 'gray' },
 };
 
 export const CHANNEL_LABEL: Record<PaymentChannel, string> = {

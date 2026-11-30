@@ -30,6 +30,7 @@ import { ContactsPage } from '../modules/partners/pages/ContactsPage';
 import { PurchaseOrderFormPage } from '../modules/purchase/pages/PurchaseOrderFormPage';
 import { PurchaseOrdersPage } from '../modules/purchase/pages/PurchaseOrdersPage';
 import { PurchaseReportPage } from '../modules/purchase/pages/PurchaseReportPage';
+import { PurchaseReturnsPage } from '../modules/purchase/pages/PurchaseReturnsPage';
 import { SupplierPaymentsPage } from '../modules/purchase/pages/SupplierPaymentsPage';
 import { VendorsPage } from '../modules/purchase/pages/VendorsPage';
 import { CreditNotesPage } from '../modules/sales/pages/CreditNotesPage';
@@ -111,7 +112,7 @@ export const APPS: readonly AppDefinition[] = [
   {
     key: 'purchase',
     label: __('Purchase'),
-    description: __('Purchase orders, receipts and vendor payments'),
+    description: __('Purchase orders, receipts, vendor payments and returns'),
     icon: ShoppingCart,
     color: 'bg-gradient-to-br from-rose-500 to-pink-700',
     roles: EVERYONE,
@@ -121,6 +122,7 @@ export const APPS: readonly AppDefinition[] = [
         children: [
           { label: __('Purchase orders'), name: 'purchase.orders' },
           { label: __('Vendor payments'), name: 'purchase.payments' },
+          { label: __('Vendor returns'), name: 'purchase.returns' },
         ],
       },
       { label: __('Vendors'), name: 'purchase.vendors' },
@@ -131,6 +133,7 @@ export const APPS: readonly AppDefinition[] = [
       { name: 'purchase.orders.new', element: <PurchaseOrderFormPage /> },
       { name: 'purchase.orders.show', element: <PurchaseOrderFormPage /> },
       { name: 'purchase.payments', element: <SupplierPaymentsPage /> },
+      { name: 'purchase.returns', element: <PurchaseReturnsPage /> },
       { name: 'purchase.vendors', element: <VendorsPage /> },
       { name: 'purchase.report', element: <PurchaseReportPage /> },
     ],

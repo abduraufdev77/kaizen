@@ -1,4 +1,4 @@
-import { Banknote, PackageCheck, Printer, Trash2 } from 'lucide-react';
+import { Banknote, PackageCheck, Printer, Trash2, Undo2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { date as formatDate, money, quantity, today } from '../../../lib/format';
@@ -12,6 +12,7 @@ import { Columns, Field, FieldGroup, Notebook, Sheet, SheetTitle, SmartButton, S
 import { Many2One } from '../../../ui/Many2One';
 import { useToast } from '../../../ui/Toast';
 import { purchaseApi } from '../api';
+import { ReturnGoodsDialog } from '../components/ReturnGoodsDialog';
 import { SupplierPaymentDialog } from '../components/SupplierPaymentDialog';
 import { CHANNEL_LABEL, ORDER_STATUS, PAYMENT_STATUS } from '../labels';
 import { OrderStatus, PaymentProgress, type ProductOption, type PurchaseOrder } from '../types';
@@ -170,8 +171,9 @@ function ExistingOrder({ id }: { id: number }) {
   const loadOrder = useCallback(() => purchaseApi.order(id), [id]);
   const { data: order, error, reload } = useLoad<PurchaseOrder | null>(loadOrder, null);
   const { data: payments, reload: reloadPayments } = useLoad(purchaseApi.payments, []);
+  const { data: allReturns, reload: reloadReturns } = useLoad(purchaseApi.returns, []);
   const { data: suppliers } = useLoad(purchaseApi.supplierOptions, []);
-  const [dialog, setDialog] = useState<'receive' | 'pay' | 'cancel' | null>(null);
+  const [dialog, setDialog] = useState<'receive' | 'pay' | 'return' | 'cancel' | null>(null);
   const [receiptDate, setReceiptDate] = useState(today());
   const [processing, setProcessing] = useState(false);
 
@@ -179,6 +181,9 @@ function ExistingOrder({ id }: { id: number }) {
   if (order === null) return <p className="p-6 text-gray-500">{__('Loading…')}</p>;
 
   const related = payments.filter((p) => p.orderId === order.id);
+  const returns = allReturns.filter((r) => r.orderId === order.id);
+  const returnable = order.status === OrderStatus.RECEIVED && order.lines.some((l) => l.returnable > 0);
+  const anyReturned = order.lines.some((l) => l.returnedQuantity > 0);
 
   const act = async (action: () => Promise<unknown>, message: string) => {
     setProcessing(true);
@@ -192,7 +197,8 @@ function ExistingOrder({ id }: { id: number }) {
 
   const ribbon = order.status === OrderStatus.CANCELLED
     ? <Ribbon tone="gray">{__('Cancelled')}</Ribbon>
-    : order.status === OrderStatus.RECEIVED && order.paymentStatus === PaymentProgress.PAID ? <Ribbon tone="green">{__('Paid')}</Ribbon> : undefined;
+    : order.status === OrderStatus.RECEIVED && order.paymentStatus === PaymentProgress.PAID ? <Ribbon tone="green">{__('Paid')}</Ribbon>
+    : order.status === OrderStatus.RECEIVED && order.paymentStatus === PaymentProgress.RETURNED ? <Ribbon tone="gray">{__('Returned')}</Ribbon> : undefined;
 
   return (
     <>
@@ -207,6 +213,7 @@ function ExistingOrder({ id }: { id: number }) {
         {order.status === OrderStatus.RECEIVED && order.outstanding > 0 && (
           <button className="btn" onClick={() => setDialog('pay')}>{__('Register payment')}</button>
         )}
+        {returnable && <button className="btn-secondary" onClick={() => setDialog('return')}><Undo2 className="h-4 w-4" />{__('Return goods')}</button>}
         <button className="btn-secondary" onClick={() => window.print()}><Printer className="h-4 w-4" />{__('Print')}</button>
         {(order.status === OrderStatus.DRAFT || order.status === OrderStatus.CONFIRMED) && (
           <button className="btn-secondary" disabled={processing} onClick={() => setDialog('cancel')}>{__('Cancel')}</button>
@@ -216,6 +223,7 @@ function ExistingOrder({ id }: { id: number }) {
         <SmartButtons>
           <SmartButton icon={<Banknote className="h-5 w-5" />} value={related.length} label={__('Payments')} />
           <SmartButton icon={<PackageCheck className="h-5 w-5" />} value={order.status === OrderStatus.RECEIVED ? 1 : 0} label={__('Receipt')} />
+          <SmartButton icon={<Undo2 className="h-5 w-5" />} value={returns.length} label={__('Returns')} />
         </SmartButtons>
         <SheetTitle overline={order.status === OrderStatus.DRAFT ? __('Request for Quotation') : __('Purchase Order')}>{order.number}</SheetTitle>
         <Columns>
@@ -245,6 +253,7 @@ function ExistingOrder({ id }: { id: number }) {
                         <th className="th">{__('Product')}</th>
                         <th className="th text-right">{__('Quantity')}</th>
                         <th className="th text-right">{__('Received')}</th>
+                        {anyReturned && <th className="th text-right">{__('Returned')}</th>}
                         <th className="th text-right">{__('Unit cost')}</th>
                         <th className="th text-right">{__('Subtotal')}</th>
                       </tr>
@@ -255,6 +264,7 @@ function ExistingOrder({ id }: { id: number }) {
                           <td className="td">{l.productName}</td>
                           <td className="td text-right tabular-nums">{quantity(l.quantity)} {l.unit.toLowerCase()}</td>
                           <td className="td text-right tabular-nums">{quantity(order.status === OrderStatus.RECEIVED ? l.quantity : 0)}</td>
+                          {anyReturned && <td className="td text-right tabular-nums">{quantity(l.returnedQuantity)}</td>}
                           <td className="td text-right tabular-nums">{money(l.unitCost)}</td>
                           <td className="td text-right tabular-nums">{money(l.lineTotal)}</td>
                         </tr>
@@ -265,6 +275,7 @@ function ExistingOrder({ id }: { id: number }) {
                     { label: __('Total'), value: money(order.total), strong: true },
                     ...(order.status === OrderStatus.RECEIVED ? [
                       { label: __('Paid'), value: money(order.paid) },
+                      ...(order.returned > 0 ? [{ label: __('Returned'), value: money(order.returned) }] : []),
                       { label: __('Amount due'), value: money(order.outstanding), strong: true },
                     ] : []),
                   ]} />
@@ -292,6 +303,28 @@ function ExistingOrder({ id }: { id: number }) {
                 </table>
               ),
             },
+            {
+              key: 'returns',
+              label: __('Returns'),
+              content: returns.length === 0 ? (
+                <p className="text-gray-500">{__('No goods returned to the vendor on this order.')}</p>
+              ) : (
+                <table className="w-full">
+                  <thead className="border-b border-gray-300">
+                    <tr><th className="th">{__('Number')}</th><th className="th">{__('Date')}</th><th className="th">{__('Reason')}</th><th className="th">{__('Products')}</th><th className="th text-right">{__('Total')}</th></tr>
+                  </thead>
+                  <tbody>
+                    {returns.map((r) => (
+                      <tr key={r.id} className="border-b border-gray-100 align-top">
+                        <td className="td font-medium">{r.number}</td><td className="td">{formatDate(r.date)}</td><td className="td">{r.reason}</td>
+                        <td className="td text-gray-600">{r.lines.map((l) => `${l.productName} × ${quantity(l.quantity)}`).join(', ')}</td>
+                        <td className="td text-right tabular-nums">{money(r.total)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ),
+            },
           ]}
         />
       </Sheet>
@@ -311,6 +344,16 @@ function ExistingOrder({ id }: { id: number }) {
           onSubmit={() => act(() => purchaseApi.cancel(order.id), __('Order cancelled.'))}>
           <p>{__('Cancel :number? This cannot be undone.').replace(':number', order.number)}</p>
         </Dialog>
+      )}
+      {dialog === 'return' && (
+        <ReturnGoodsDialog
+          order={order}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setDialog(null);
+            void Promise.all([reload(), reloadReturns()]);
+          }}
+        />
       )}
       {dialog === 'pay' && (
         <SupplierPaymentDialog

@@ -10,6 +10,27 @@ Story IDs (ACC-1, SAL-2, ...) refer to `ERP_Requirements_Team_Kaizen.pdf`.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
+### Fixed
+
+- Purchase orders and sales invoices showed "Partially paid" after a return or credit note even when nothing had been paid. The payment status now counts only real payments: such a document stays "Not paid" until a payment is registered. A document settled by payments and returns together still shows as paid, and one whose goods were all returned still shows "Returned" or "Credited".
+
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- Purchase returns to the vendor (PUR-6). A received purchase order gets a "Return goods" action: pick quantities and a reason, and a numbered return (`DN-00001`) is recorded. A return can't exceed what was received minus earlier returns, and can't be dated before the receipt.
+- Returned goods leave stock as a new "Vendor return" stock movement at the product's average cost. The vendor credits the purchase cost, so the order's amount due drops by that value; any difference between the two goes to Inventory Loss / Adjustment.
+- Each return posts one balanced journal entry of the new "Vendor return" kind: debit Accounts Payable for that vendor, credit Inventory. The period lock and the audit log apply to it.
+- Vendor returns list in the Purchase app, with search, grouping and Excel/PDF export, and a Returns tab and counter on each purchase order.
+- `POST /api/purchase/orders/{id}/returns` and `GET /api/purchase/returns`.
+- "Returned" payment status for an order whose goods were all sent back.
+
+### Changed
+
+- Purchase order responses include `returned` on the order and `returnedQuantity` and `returnable` on each line. The amount due is now total − paid − returned.
+
 ## [1.0.0] - 2026-11-23
 
 First production release.
@@ -92,7 +113,9 @@ First production release.
 - Architecture tests that enforce module boundaries, and a lint rule that blocks cross-module frontend imports.
 - Requirements document, sprint plan and Jira helper script.
 
-[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.1...v1.0.0
 [0.3.1]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.2.0...v0.3.0

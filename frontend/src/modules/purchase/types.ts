@@ -1,7 +1,7 @@
 export const OrderStatus = { DRAFT: 'DRAFT', CONFIRMED: 'CONFIRMED', RECEIVED: 'RECEIVED', CANCELLED: 'CANCELLED' } as const;
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 
-export const PaymentProgress = { UNPAID: 'UNPAID', PARTIAL: 'PARTIAL', PAID: 'PAID' } as const;
+export const PaymentProgress = { UNPAID: 'UNPAID', PARTIAL: 'PARTIAL', PAID: 'PAID', RETURNED: 'RETURNED' } as const;
 export type PaymentProgress = (typeof PaymentProgress)[keyof typeof PaymentProgress];
 
 export const PaymentChannel = { CASH: 'CASH', BANK: 'BANK' } as const;
@@ -14,6 +14,9 @@ export interface PurchaseOrderLine {
   quantity: number;
   unitCost: number;
   lineTotal: number;
+  /** How much of this line has been sent back to the vendor. */
+  returnedQuantity: number;
+  returnable: number;
 }
 
 export interface PurchaseOrder {
@@ -28,6 +31,8 @@ export interface PurchaseOrder {
   /** The total once the goods are received; zero before that. */
   billed: number;
   paid: number;
+  /** Value of goods sent back to the vendor; it settles the order like a payment. */
+  returned: number;
   outstanding: number;
   paymentStatus: PaymentProgress;
   createdBy: string;
@@ -45,6 +50,30 @@ export interface SupplierPayment {
   method: PaymentChannel;
   note: string | null;
   createdBy: string;
+}
+
+export interface PurchaseReturnLine {
+  productId: number;
+  productName: string;
+  unit: string;
+  quantity: number;
+  unitCost: number;
+  lineTotal: number;
+}
+
+/** Goods sent back to a vendor against one received order, credited at the purchase cost. */
+export interface PurchaseReturn {
+  id: number;
+  number: string;
+  orderId: number;
+  orderNumber: string;
+  supplierId: number;
+  supplierName: string;
+  date: string;
+  reason: string | null;
+  total: number;
+  createdBy: string;
+  lines: PurchaseReturnLine[];
 }
 
 export interface SupplierBalance {
@@ -100,6 +129,12 @@ export interface OrderInput {
   supplierId: number;
   date: string;
   items: { productId: number; quantity: number; unitCost: number }[];
+}
+
+export interface ReturnInput {
+  date: string;
+  reason: string;
+  items: { productId: number; quantity: number }[];
 }
 
 export interface SupplierPaymentInput {
