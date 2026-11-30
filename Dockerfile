@@ -7,6 +7,6 @@ RUN mvn -q -B -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /build/target/ERP-1.1.0.jar app.jar
+COPY --from=build /build/target/ERP-1.2.0.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
