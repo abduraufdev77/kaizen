@@ -1,7 +1,7 @@
 export const UnitOfMeasure = { KG: 'KG', PCS: 'PCS' } as const;
 export type UnitOfMeasure = (typeof UnitOfMeasure)[keyof typeof UnitOfMeasure];
 
-export const MovementKind = { ADJUSTMENT: 'ADJUSTMENT', SALE: 'SALE', PURCHASE: 'PURCHASE', SALES_RETURN: 'SALES_RETURN' } as const;
+export const MovementKind = { ADJUSTMENT: 'ADJUSTMENT', SALE: 'SALE', PURCHASE: 'PURCHASE', SALES_RETURN: 'SALES_RETURN', PURCHASE_RETURN: 'PURCHASE_RETURN' } as const;
 export type MovementKind = (typeof MovementKind)[keyof typeof MovementKind];
 
 export interface Product {

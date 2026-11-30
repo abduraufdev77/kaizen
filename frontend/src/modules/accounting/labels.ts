@@ -22,6 +22,7 @@ export const ORIGIN: Record<EntryKind, { label: string; tone: Tone }> = {
   [EntryKind.EXPENSE]: { label: __('Expense'), tone: 'red' },
   [EntryKind.OTHER_INCOME]: { label: __('Other income'), tone: 'green' },
   [EntryKind.PAYROLL]: { label: __('Payroll'), tone: 'purple' },
+  [EntryKind.PURCHASE_RETURN]: { label: __('Vendor return'), tone: 'yellow' },
 };
 
 /** Cash flow groups by entry origin; an origin the backend adds before this table is updated shows its raw name. */

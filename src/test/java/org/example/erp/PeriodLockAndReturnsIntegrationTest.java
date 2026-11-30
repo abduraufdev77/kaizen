@@ -139,7 +139,7 @@ class PeriodLockAndReturnsIntegrationTest {
         InvoiceDTO reloaded = findInvoice.handle(invoice.id());
         assertEquals(0, n("36000").compareTo(reloaded.credited()));
         assertEquals(0, n("72000").compareTo(reloaded.outstanding()));
-        assertEquals(PaymentProgress.PARTIAL, reloaded.status());
+        assertEquals(PaymentProgress.UNPAID, reloaded.status(), "a credit note is not a payment");
         assertEquals(0, n("40").compareTo(reloaded.lines().getFirst().returnable()));
 
         TrialBalanceDTO after = trialBalance.handle();

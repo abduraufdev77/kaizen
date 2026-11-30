@@ -12,7 +12,7 @@ import { ListView, type Column } from '../../../ui/ListView';
 import { useSearch } from '../../../ui/search';
 import { purchaseApi } from '../api';
 import { ORDER_STATUS, PAYMENT_STATUS } from '../labels';
-import { OrderStatus, PaymentProgress, type PurchaseOrder } from '../types';
+import { OrderStatus, type PurchaseOrder } from '../types';
 
 const COLUMNS: readonly Column<PurchaseOrder>[] = [
   { key: 'number', label: __('Reference'), render: (o) => <span className="font-medium">{o.number}</span>, sortValue: (o) => o.number },
@@ -41,7 +41,7 @@ export function PurchaseOrdersPage() {
       { key: 'confirmed', group: 'status', label: __('Waiting for receipt'), test: (o) => o.status === OrderStatus.CONFIRMED },
       { key: 'received', group: 'status', label: __('Received'), test: (o) => o.status === OrderStatus.RECEIVED },
       { key: 'cancelled', group: 'status', label: __('Cancelled'), test: (o) => o.status === OrderStatus.CANCELLED },
-      { key: 'to-pay', label: __('To pay'), test: (o) => o.status === OrderStatus.RECEIVED && o.paymentStatus !== PaymentProgress.PAID },
+      { key: 'to-pay', label: __('To pay'), test: (o) => o.status === OrderStatus.RECEIVED && o.outstanding > 0 },
     ],
     groupBys: [
       { key: 'vendor', label: __('Vendor'), value: (o) => o.supplierName },

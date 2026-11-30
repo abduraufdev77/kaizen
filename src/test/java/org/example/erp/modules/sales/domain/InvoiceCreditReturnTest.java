@@ -18,7 +18,7 @@ class InvoiceCreditReturnTest {
 
     /** 3 kg of flour at 10.00 (cost 7.0000), and 1 pc of oil at 15.00 (cost 12.0000). */
     private static Invoice invoice() {
-        return Invoice.restore(1L, "INV-00001", 5, "Market", SOLD, List.of(
+        return Invoice.restore(1L, "INV-00001", 5, "Market", SOLD, null, List.of(
                 new InvoiceLine(1, "Flour", "KG", n("3.000"), n("10.00"), n("7.0000")),
                 new InvoiceLine(2, "Oil", "PCS", n("1.000"), n("15.00"), n("12.0000"))),
                 n("0.00"), n("0.00"), "accountant");
@@ -63,7 +63,7 @@ class InvoiceCreditReturnTest {
 
     @Test
     void returningEverythingInStepsCreditsExactlyTheInvoiceTotal() {
-        Invoice invoice = Invoice.restore(1L, "INV-00002", 5, "Market", SOLD,
+        Invoice invoice = Invoice.restore(1L, "INV-00002", 5, "Market", SOLD, null,
                 List.of(new InvoiceLine(1, "Flour", "KG", n("1.000"), n("0.05"), n("0.0300"))), n("0.00"), n("0.00"), "a");
 
         invoice.creditReturn("CN-1", SOLD, null, List.of(new ReturnItem(1, n("0.5"))), "a");
