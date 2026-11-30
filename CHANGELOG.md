@@ -10,6 +10,12 @@ Story IDs (ACC-1, SAL-2, ...) refer to `ERP_Requirements_Team_Kaizen.pdf`.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-30
+
+### Fixed
+
+- Users were logged out whenever the server couldn't be reached when they opened or reloaded the app, for example while it restarted during a deploy. Only a rejected session (an expired or invalid login, or a disabled or deleted user) logs the user out now. If the server doesn't answer or returns an error, the app shows "Can't reach the server. Trying again…", keeps the login and checks again every 3 seconds.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added
@@ -133,7 +139,8 @@ First production release.
 - Architecture tests that enforce module boundaries, and a lint rule that blocks cross-module frontend imports.
 - Requirements document, sprint plan and Jira helper script.
 
-[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/ollayorbek0833/kaizen/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.3.0...v1.4.0
 [1.2.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.0...v1.1.1
