@@ -22,6 +22,12 @@ Story IDs (ACC-1, SAL-2, ...) refer to `ERP_Requirements_Team_Kaizen.pdf`.
 
 - Reporting in the Sales app is now a menu with Sales analysis and Receivables aging.
 
+## [1.1.1] - 2026-11-30
+
+### Fixed
+
+- Purchase orders and sales invoices showed "Partially paid" after a return or credit note even when nothing had been paid. The payment status now counts only real payments: such a document stays "Not paid" until a payment is registered. A document settled by payments and returns together still shows as paid, and one whose goods were all returned still shows "Returned" or "Credited".
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
@@ -120,7 +126,8 @@ First production release.
 - Requirements document, sprint plan and Jira helper script.
 
 [Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.0...v1.2.0
+[1.2.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.1...v1.0.0
 [0.3.1]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.0...v0.3.1
