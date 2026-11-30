@@ -59,6 +59,11 @@ public class IdentityModuleConfig {
         return new UpdateUser(users, hasher, events, tx);
     }
 
+    @Bean
+    ChangeOwnPassword changeOwnPassword(UserAccountRepository users, PasswordHasher hasher, IntegrationEventPublisher events, TransactionRunner tx) {
+        return new ChangeOwnPassword(users, hasher, events, tx);
+    }
+
     /** First CEO account for an empty database; credentials come from the environment, never from code. */
     @Bean
     CommandLineRunner bootstrapAdmin(UserAccountRepository users, CreateUser createUser,

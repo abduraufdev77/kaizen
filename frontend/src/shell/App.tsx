@@ -1,8 +1,9 @@
-import { ChevronDown, Grip, LogOut } from 'lucide-react';
+import { ChevronDown, Grip, KeyRound, LogOut } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { __ } from '../lib/i18n';
 import { route, routePattern, type RouteName } from '../lib/routes';
+import { ChangePasswordDialog } from '../modules/identity/ChangePasswordDialog';
 import { LoginPage } from '../modules/identity/pages/LoginPage';
 import { useSession } from '../modules/identity/session';
 import type { UserRole } from '../modules/identity/types';
@@ -103,6 +104,8 @@ function TopMenu({ item, role }: { item: MenuItem; role: UserRole }) {
 function UserMenu() {
   const { user, logout } = useSession();
   const [open, setOpen] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const closePasswordDialog = useCallback(() => setChangingPassword(false), []);
   const ref = useDismiss(open, useCallback(() => setOpen(false), []));
   if (user === null) return null;
   const name = user.fullName ?? user.username;
@@ -119,12 +122,24 @@ function UserMenu() {
             <div className="font-medium">{name}</div>
             <div className="text-xs text-gray-500">@{user.username} · {ROLE_LABEL[user.role]}</div>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setChangingPassword(true);
+            }}
+            className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-gray-100"
+          >
+            <KeyRound className="h-4 w-4" />
+            {__('Change password')}
+          </button>
           <button type="button" onClick={logout} className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-gray-100">
             <LogOut className="h-4 w-4" />
             {__('Log out')}
           </button>
         </div>
       )}
+      {changingPassword && <ChangePasswordDialog onClose={closePasswordDialog} />}
     </div>
   );
 }

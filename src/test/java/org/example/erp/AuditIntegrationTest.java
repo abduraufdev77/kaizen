@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** REP-5: business changes leave an audit trail with the acting user, readable by the CEO only. */
@@ -148,6 +149,21 @@ class AuditIntegrationTest {
         assertEquals("MANAGER", role.get("payload").get("previousRole").asText());
         assertEquals("ACCOUNTANT", role.get("payload").get("role").asText());
         single(audit("identity.user-disabled"), "subject", "temp.worker");
+    }
+
+    @Test
+    void aUserChangingTheirOwnPasswordIsAuditedWithoutAnyPassword() throws Exception {
+        createUser.handle(new CreateUserCommand("sardor", "first-password", null, UserRole.MANAGER));
+
+        mvc.perform(put("/api/auth/password").with(user("sardor").roles("MANAGER")).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("currentPassword", "first-password", "newPassword", "second-password"))))
+                .andExpect(status().isNoContent());
+
+        JsonNode changed = single(audit("identity.password-changed"), "subject", "sardor");
+        assertEquals("sardor", changed.get("actor").asText());
+        String everything = mvc.perform(get("/api/audit").with(user("boss").roles("CEO"))).andReturn().getResponse().getContentAsString();
+        assertFalse(everything.contains("first-password"));
+        assertFalse(everything.contains("second-password"));
     }
 
     /** A module written later (expenses, payroll, ...) is audited just by publishing its events. */

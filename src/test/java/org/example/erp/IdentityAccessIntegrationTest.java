@@ -163,4 +163,42 @@ class IdentityAccessIntegrationTest {
                         .content(body(Map.of("username", "shortpw", "password", "short", "role", "MANAGER"))))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void anyUserCanChangeTheirOwnPasswordWithTheCurrentOne() throws Exception {
+        createUser.handle(new CreateUserCommand("rustam", PASSWORD, null, UserRole.ACCOUNTANT));
+        String token = json.readTree(mvc.perform(login("rustam", PASSWORD)).andReturn().getResponse().getContentAsString())
+                .get("token").asText();
+
+        mvc.perform(put("/api/auth/password").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("currentPassword", PASSWORD, "newPassword", "brand-new-pass-2"))))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(login("rustam", PASSWORD)).andExpect(status().isUnauthorized());
+        mvc.perform(login("rustam", "brand-new-pass-2")).andExpect(status().isOk());
+    }
+
+    @Test
+    void changingYourPasswordRejectsAWrongCurrentPasswordWithoutLoggingYouOut() throws Exception {
+        mvc.perform(as("mira", put("/api/auth/password")).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("currentPassword", "not-my-password", "newPassword", "brand-new-pass-2"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Current password is incorrect"));
+        mvc.perform(as("mira", put("/api/auth/password")).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("currentPassword", PASSWORD, "newPassword", "short"))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as("mira", put("/api/auth/password")).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("currentPassword", PASSWORD, "newPassword", PASSWORD))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("New password must be different from the current one"));
+        mvc.perform(login("mira", PASSWORD)).andExpect(status().isOk());
+    }
+
+    @Test
+    void changingAPasswordRequiresBeingSignedIn() throws Exception {
+        mvc.perform(put("/api/auth/password").contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("currentPassword", PASSWORD, "newPassword", "brand-new-pass-2"))))
+                .andExpect(status().isUnauthorized());
+    }
 }
