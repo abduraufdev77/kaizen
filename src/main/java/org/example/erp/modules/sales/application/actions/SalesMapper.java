@@ -16,7 +16,7 @@ final class SalesMapper {
 
     static InvoiceDTO toDto(Invoice i) {
         return new InvoiceDTO(i.getId(), i.getNumber(), i.getCustomerId(), i.getCustomerName(), i.getInvoiceDate(),
-                i.getTotal(), i.getCost(), i.getPaid(), i.getCredited(), i.outstanding(), progress(i), i.getCreatedBy(),
+                i.getDueDate(), i.getTotal(), i.getCost(), i.getPaid(), i.getCredited(), i.outstanding(), progress(i), i.getCreatedBy(),
                 i.getLines().stream().map(l -> new InvoiceLineDTO(l.productId(), l.productName(), l.unit(), l.quantity(),
                         l.unitPrice(), l.lineTotal(), l.returnedQuantity(), l.returnable())).toList());
     }

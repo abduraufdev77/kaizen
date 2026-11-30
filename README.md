@@ -1,6 +1,6 @@
 # ERP
 
-ERP system built by Team Kaizen. It covers accounting (with period lock), sales (with credit notes), purchasing (with vendor returns), inventory (with low-stock alerts), partners and user login with roles. The UI follows Odoo's look and workflow: app launcher, list/kanban views with search, filters and grouping, and form sheets with status bars. The planned scope is in `ERP_Requirements_Team_Kaizen.pdf`, and the sprint plan is in [`docs/sprint-1-2-plan.md`](docs/sprint-1-2-plan.md).
+ERP system built by Team Kaizen. It covers accounting (with period lock), sales (with credit notes and receivables aging), purchasing (with vendor returns), inventory (with low-stock alerts), partners and user login with roles. The UI follows Odoo's look and workflow: app launcher, list/kanban views with search, filters and grouping, and form sheets with status bars. The planned scope is in `ERP_Requirements_Team_Kaizen.pdf`, and the sprint plan is in [`docs/sprint-1-2-plan.md`](docs/sprint-1-2-plan.md).
 
 ## Tech stack
 
@@ -25,7 +25,7 @@ ERP system built by Team Kaizen. It covers accounting (with period lock), sales 
 │       ├── partners/            Customers and suppliers
 │       ├── accounting/          Chart of accounts, journal, ledgers, trial balance
 │       ├── inventory/           Products and stock
-│       ├── sales/               Invoices, credit notes, customer payments, sales report
+│       ├── sales/               Invoices, credit notes, customer payments, sales report, receivables aging
 │       └── purchasing/          Purchase orders, goods receipts, vendor returns, vendor payments
 ├── src/main/resources           application.yml, application-postgres.yml
 ├── src/test                     ArchitectureTest, SalesFlowIntegrationTest, module tests

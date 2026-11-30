@@ -20,6 +20,7 @@ class InvoiceRecord {
     private long customerId;
     private String customerName;
     private LocalDate invoiceDate;
+    private LocalDate dueDate;
     @Column(precision = 19, scale = 2)
     private BigDecimal paid;
     @Column(precision = 19, scale = 2)

@@ -29,6 +29,7 @@ const paths = {
   'sales.payments': '/sales/payments',
   'sales.customers': '/sales/customers',
   'sales.report': '/sales/report',
+  'sales.receivables-aging': '/sales/receivables-aging',
   'purchase.orders': '/purchase/orders',
   'purchase.orders.new': '/purchase/orders/new',
   'purchase.orders.show': '/purchase/orders/:id',

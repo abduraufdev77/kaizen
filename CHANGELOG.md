@@ -10,6 +10,18 @@ Story IDs (ACC-1, SAL-2, ...) refer to `ERP_Requirements_Team_Kaizen.pdf`.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
+### Added
+
+- Due date on sales invoices, 30 days after the invoice date unless another date is chosen. It cannot be before the invoice date. Existing invoices use the same 30-day default (SAL-9).
+- Overdue badge on unpaid invoices past their due date, and an Overdue filter in the invoice list (SAL-9).
+- Receivables aging report under Sales > Reporting: what each customer owes today, split into not due, 1-30, 31-60, 61-90 and over 90 days late. Advances and overpayments are shown as credit, and the net amount is what is owed after credit. Includes Excel export and Print / PDF (SAL-9).
+
+### Changed
+
+- Reporting in the Sales app is now a menu with Sales analysis and Receivables aging.
+
 ## [1.1.1] - 2026-11-30
 
 ### Fixed
@@ -113,7 +125,8 @@ First production release.
 - Architecture tests that enforce module boundaries, and a lint rule that blocks cross-module frontend imports.
 - Requirements document, sprint plan and Jira helper script.
 
-[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/ollayorbek0833/kaizen/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/ollayorbek0833/kaizen/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ollayorbek0833/kaizen/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ollayorbek0833/kaizen/compare/v0.3.1...v1.0.0

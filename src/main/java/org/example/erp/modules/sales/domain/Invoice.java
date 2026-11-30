@@ -14,11 +14,14 @@ import java.util.List;
  */
 @Getter
 public final class Invoice {
+    private static final int DEFAULT_PAYMENT_DAYS = 30;
+
     private final Long id;
     private final String number;
     private final long customerId;
     private final String customerName;
     private final LocalDate invoiceDate;
+    private final LocalDate dueDate;
     private List<InvoiceLine> lines;
     private final BigDecimal total;
     private final BigDecimal cost;
@@ -27,12 +30,13 @@ public final class Invoice {
     private final String createdBy;
 
     private Invoice(Long id, String number, long customerId, String customerName, LocalDate invoiceDate,
-                    List<InvoiceLine> lines, BigDecimal paid, BigDecimal credited, String createdBy) {
+                    LocalDate dueDate, List<InvoiceLine> lines, BigDecimal paid, BigDecimal credited, String createdBy) {
         this.id = id;
         this.number = number;
         this.customerId = customerId;
         this.customerName = customerName;
         this.invoiceDate = invoiceDate;
+        this.dueDate = dueDate == null ? invoiceDate.plusDays(DEFAULT_PAYMENT_DAYS) : dueDate;
         this.lines = List.copyOf(lines);
         this.total = lines.stream().map(InvoiceLine::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
         this.cost = lines.stream().map(InvoiceLine::lineCost).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -41,22 +45,32 @@ public final class Invoice {
         this.createdBy = createdBy;
     }
 
-    public static Invoice issue(String number, long customerId, String customerName, LocalDate date,
+    /** Without a due date the invoice is due {@value #DEFAULT_PAYMENT_DAYS} days after its date. */
+    public static Invoice issue(String number, long customerId, String customerName, LocalDate date, LocalDate dueDate,
                                 List<InvoiceLine> lines, String createdBy) {
         if (lines.isEmpty()) throw new BusinessRuleException("Add at least one item");
-        Invoice invoice = new Invoice(null, number, customerId, customerName, date, lines, BigDecimal.ZERO.setScale(2),
-                BigDecimal.ZERO.setScale(2), createdBy);
+        if (dueDate != null && dueDate.isBefore(date))
+            throw new BusinessRuleException("An invoice cannot be due before its date");
+        Invoice invoice = new Invoice(null, number, customerId, customerName, date, dueDate, lines,
+                BigDecimal.ZERO.setScale(2), BigDecimal.ZERO.setScale(2), createdBy);
         if (invoice.total.signum() <= 0) throw new BusinessRuleException("Invoice total must be greater than zero");
         return invoice;
     }
 
+    /** Invoices issued before due dates existed have none stored and get the default. */
     public static Invoice restore(Long id, String number, long customerId, String customerName, LocalDate date,
-                                  List<InvoiceLine> lines, BigDecimal paid, BigDecimal credited, String createdBy) {
-        return new Invoice(id, number, customerId, customerName, date, lines, paid, credited, createdBy);
+                                  LocalDate dueDate, List<InvoiceLine> lines, BigDecimal paid, BigDecimal credited,
+                                  String createdBy) {
+        return new Invoice(id, number, customerId, customerName, date, dueDate, lines, paid, credited, createdBy);
     }
 
     public BigDecimal outstanding() {
         return total.subtract(paid).subtract(credited).max(BigDecimal.ZERO.setScale(2));
+    }
+
+    /** What the customer has paid or been credited beyond the total. */
+    public BigDecimal overpaid() {
+        return paid.add(credited).subtract(total).max(BigDecimal.ZERO.setScale(2));
     }
 
     public boolean isFullyReturned() {

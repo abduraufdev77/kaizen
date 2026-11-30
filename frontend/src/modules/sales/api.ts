@@ -1,6 +1,7 @@
 import { http } from '../../lib/http';
 import type {
-  CreditNote, CreditNoteInput, CustomerBalance, CustomerOption, Invoice, InvoiceInput, LedgerRow, Payment, PaymentInput, ProductOption, SalesReportRow,
+  CreditNote, CreditNoteInput, CustomerBalance, CustomerOption, Invoice, InvoiceInput, LedgerRow, Payment, PaymentInput, ProductOption,
+  ReceivablesAgingRow, SalesReportRow,
 } from './types';
 
 export interface ReportFilter {
@@ -24,6 +25,7 @@ export const salesApi = {
     const query = new URLSearchParams(Object.entries(f).filter(([, value]) => value !== ''));
     return http.get<SalesReportRow[]>(`/api/sales/report?${query.toString()}`);
   },
+  receivablesAging: () => http.get<ReceivablesAgingRow[]>('/api/sales/receivables-aging'),
   customerOptions: () => http.get<CustomerOption[]>('/api/partners'),
   productOptions: () => http.get<ProductOption[]>('/api/inventory/products'),
 };
