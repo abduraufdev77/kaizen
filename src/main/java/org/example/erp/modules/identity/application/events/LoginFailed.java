@@ -6,12 +6,14 @@ import java.util.Map;
 
 /**
  * A rejected login attempt for the username that was typed, which may not exist. The attempted password is never
- * included; reason is "unknown-user", "inactive-user" or "wrong-password".
+ * included; reason is "unknown-user", "inactive-user", "wrong-password" or "locked".
  */
 public final class LoginFailed extends BaseIntegrationEvent {
     public static final String UNKNOWN_USER = "unknown-user";
     public static final String INACTIVE_USER = "inactive-user";
     public static final String WRONG_PASSWORD = "wrong-password";
+
+    public static final String LOCKED = "locked";
 
     private final String username;
     private final String reason;

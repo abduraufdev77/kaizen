@@ -24,7 +24,11 @@ public final class LoginUser {
     private final TokenService tokens;
     private final IntegrationEventPublisher events;
 
-    public LoginUser(UserAccountRepository users, PasswordHasher hasher, TokenService tokens, IntegrationEventPublisher events) {
+    private final LoginAttempts attempts;
+
+    public LoginUser(UserAccountRepository users, PasswordHasher hasher, TokenService tokens, IntegrationEventPublisher events,
+                     LoginAttempts attempts) {
+        this.attempts = attempts;
         this.users = users;
         this.hasher = hasher;
         this.tokens = tokens;
@@ -36,13 +40,16 @@ public final class LoginUser {
         Optional<UserAccount> found = users.findByUsername(name);
         String failure = found.isEmpty() ? LoginFailed.UNKNOWN_USER
                 : !found.get().isActive() ? LoginFailed.INACTIVE_USER
+                : attempts.isLocked(found.get().getUsername()) ? LoginFailed.LOCKED
                 : !hasher.matches(password, found.get().getPasswordHash()) ? LoginFailed.WRONG_PASSWORD
                 : null;
         if (failure != null) {
+            if (LoginFailed.WRONG_PASSWORD.equals(failure)) attempts.recordFailure(found.get().getUsername());
             events.publish(new LoginFailed(name.length() > MAX_USERNAME ? name.substring(0, MAX_USERNAME) : name, failure));
             throw new AuthenticationFailedException("Invalid username or password");
         }
         UserAccount user = found.get();
+        attempts.reset(user.getUsername());
         events.publish(new LoginSucceeded(user.getUsername()));
         return new LoginResultDTO(tokens.issue(user.getUsername(), user.getTokenVersion()), UserMapper.toDto(user));
     }

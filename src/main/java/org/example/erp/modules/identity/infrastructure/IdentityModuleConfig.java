@@ -15,6 +15,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Clock;
+
 @Configuration
 public class IdentityModuleConfig {
     private static final Logger log = LoggerFactory.getLogger(IdentityModuleConfig.class);
@@ -31,7 +33,7 @@ public class IdentityModuleConfig {
 
     @Bean
     LoginUser loginUser(UserAccountRepository users, PasswordHasher hasher, TokenService tokens, IntegrationEventPublisher events) {
-        return new LoginUser(users, hasher, tokens, events);
+        return new LoginUser(users, hasher, tokens, events, new LoginAttempts(Clock.systemUTC()));
     }
 
     @Bean
