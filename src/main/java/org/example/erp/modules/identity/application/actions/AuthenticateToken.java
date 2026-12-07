@@ -17,9 +17,9 @@ public final class AuthenticateToken {
     }
 
     public Optional<PrincipalDTO> handle(String token) {
-        return tokens.usernameFrom(token)
-                .flatMap(users::findByUsername)
-                .filter(u -> u.isActive())
+        return tokens.parse(token)
+                .flatMap(claims -> users.findByUsername(claims.username())
+                        .filter(u -> u.isActive() && u.getTokenVersion() == claims.version()))
                 .map(u -> new PrincipalDTO(u.getUsername(), UserRole.valueOf(u.getRole().name())));
     }
 }

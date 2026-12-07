@@ -9,7 +9,6 @@ import org.example.erp.modules.identity.application.actions.LoginUser;
 import org.example.erp.modules.identity.application.commands.ChangeOwnPasswordCommand;
 import org.example.erp.modules.identity.application.dto.LoginResultDTO;
 import org.example.erp.modules.identity.application.dto.UserDTO;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,9 +39,9 @@ class AuthController {
         return getUser.handle(auth.getName());
     }
 
+    /** Returns a new token for this session: tokens issued before the change stop working. */
     @PutMapping("/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void changePassword(Authentication auth, @RequestBody @Valid ChangePasswordRequest r) {
-        changeOwnPassword.handle(new ChangeOwnPasswordCommand(auth.getName(), r.currentPassword(), r.newPassword()));
+    LoginResultDTO changePassword(Authentication auth, @RequestBody @Valid ChangePasswordRequest r) {
+        return changeOwnPassword.handle(new ChangeOwnPasswordCommand(auth.getName(), r.currentPassword(), r.newPassword()));
     }
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { __ } from '../../lib/i18n';
 import { Dialog } from '../../ui/Dialog';
+import { tokenStore } from '../../lib/http';
 import { useToast } from '../../ui/Toast';
 import { identityApi } from './api';
 
@@ -17,7 +18,8 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
     if (form.newPassword !== form.confirmPassword) return;
     setSaving(true);
     const ok = await toast.run(
-      () => identityApi.changePassword(form.currentPassword, form.newPassword),
+      // The old token stops working once the password changes; keep this session on the new one.
+      () => identityApi.changePassword(form.currentPassword, form.newPassword).then((result) => tokenStore.set(result.token)),
       __('Password changed.'),
     );
     setSaving(false);

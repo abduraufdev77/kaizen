@@ -3,7 +3,10 @@ package org.example.erp.modules.identity.application.contracts;
 import java.util.Optional;
 
 public interface TokenService {
-    String issue(String username);
+    String issue(String username, int version);
 
-    Optional<String> usernameFrom(String token);
+    /** Empty when the token is forged, expired or malformed. */
+    Optional<TokenClaims> parse(String token);
+
+    record TokenClaims(String username, int version) {}
 }

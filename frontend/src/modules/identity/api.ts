@@ -12,7 +12,7 @@ export const identityApi = {
   login: (username: string, password: string) => http.post<LoginResult>('/api/auth/login', { username, password }),
   me: () => http.get<User>('/api/auth/me'),
   changePassword: (currentPassword: string, newPassword: string) =>
-    http.put<void>('/api/auth/password', { currentPassword, newPassword }),
+    http.put<LoginResult>('/api/auth/password', { currentPassword, newPassword }),
   listUsers: () => http.get<User[]>('/api/users'),
   createUser: (input: CreateUserInput) => http.post<User>('/api/users', input),
   updateUser: (id: number, input: Partial<Pick<User, 'fullName' | 'role' | 'active'>> & { password?: string }) =>

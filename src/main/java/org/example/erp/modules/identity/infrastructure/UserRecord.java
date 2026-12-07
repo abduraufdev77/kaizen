@@ -19,4 +19,7 @@ class UserRecord {
     @Enumerated(EnumType.STRING) @Column(nullable = false)
     private Role role;
     private boolean active;
+    /** The default lets the column be added to an existing table; existing users start at version 0. */
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int tokenVersion;
 }

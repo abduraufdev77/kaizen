@@ -48,10 +48,12 @@ class JpaUserAccountRepository implements UserAccountRepository {
         r.setFullName(user.getFullName());
         r.setRole(user.getRole());
         r.setActive(user.isActive());
+        r.setTokenVersion(user.getTokenVersion());
         return toDomain(jpa.save(r));
     }
 
     private UserAccount toDomain(UserRecord r) {
-        return UserAccount.restore(r.getId(), r.getUsername(), r.getPasswordHash(), r.getFullName(), r.getRole(), r.isActive());
+        return UserAccount.restore(r.getId(), r.getUsername(), r.getPasswordHash(), r.getFullName(), r.getRole(), r.isActive(),
+                r.getTokenVersion());
     }
 }
