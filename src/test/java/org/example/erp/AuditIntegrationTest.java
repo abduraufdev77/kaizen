@@ -157,7 +157,7 @@ class AuditIntegrationTest {
 
         mvc.perform(put("/api/auth/password").with(user("sardor").roles("MANAGER")).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("currentPassword", "first-password", "newPassword", "second-password"))))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk());
 
         JsonNode changed = single(audit("identity.password-changed"), "subject", "sardor");
         assertEquals("sardor", changed.get("actor").asText());

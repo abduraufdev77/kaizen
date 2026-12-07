@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.time.LocalDate;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -164,19 +165,72 @@ class IdentityAccessIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    private String freshToken(String username, String password) throws Exception {
+        return json.readTree(mvc.perform(login(username, password)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).get("token").asText();
+    }
+
+    private int meWith(String token) throws Exception {
+        return mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)).andReturn().getResponse().getStatus();
+    }
+
     @Test
     void anyUserCanChangeTheirOwnPasswordWithTheCurrentOne() throws Exception {
         createUser.handle(new CreateUserCommand("rustam", PASSWORD, null, UserRole.ACCOUNTANT));
-        String token = json.readTree(mvc.perform(login("rustam", PASSWORD)).andReturn().getResponse().getContentAsString())
-                .get("token").asText();
+        String token = freshToken("rustam", PASSWORD);
 
-        mvc.perform(put("/api/auth/password").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+        String response = mvc.perform(put("/api/auth/password").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(Map.of("currentPassword", PASSWORD, "newPassword", "brand-new-pass-2"))))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.username").value("rustam"))
+                .andReturn().getResponse().getContentAsString();
 
         mvc.perform(login("rustam", PASSWORD)).andExpect(status().isUnauthorized());
         mvc.perform(login("rustam", "brand-new-pass-2")).andExpect(status().isOk());
+        assertEquals(401, meWith(token), "the session used to change the password is replaced");
+        assertEquals(200, meWith(json.readTree(response).get("token").asText()), "the returned token continues this session");
+    }
+
+    @Test
+    void aPasswordResetByTheCeoEndsTheUsersExistingSessions() throws Exception {
+        createUser.handle(new CreateUserCommand("laylo", PASSWORD, null, UserRole.ACCOUNTANT));
+        long id = listUsers.handle().stream().filter(u -> u.username().equals("laylo")).findFirst().orElseThrow().id();
+        String laptop = freshToken("laylo", PASSWORD);
+        assertEquals(200, meWith(laptop));
+
+        mvc.perform(as("boss", put("/api/users/" + id)).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("password", "reset-by-the-ceo"))))
+                .andExpect(status().isOk());
+
+        assertEquals(401, meWith(laptop));
+        mvc.perform(get("/api/accounting/accounts").header(HttpHeaders.AUTHORIZATION, "Bearer " + laptop))
+                .andExpect(status().isUnauthorized());
+        assertEquals(200, meWith(freshToken("laylo", "reset-by-the-ceo")));
+    }
+
+    @Test
+    void changesOtherThanThePasswordKeepSessionsOpen() throws Exception {
+        createUser.handle(new CreateUserCommand("kamola", PASSWORD, null, UserRole.MANAGER));
+        long id = listUsers.handle().stream().filter(u -> u.username().equals("kamola")).findFirst().orElseThrow().id();
+        String token = freshToken("kamola", PASSWORD);
+
+        updateUser.handle(new UpdateUserCommand(id, "Kamola R.", UserRole.ACCOUNTANT, null, null));
+
+        assertEquals(200, meWith(token));
+        mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(jsonPath("$.role").value("ACCOUNTANT"));
+    }
+
+    @Test
+    void anotherUsersPasswordChangeDoesNotTouchYourSession() throws Exception {
+        createUser.handle(new CreateUserCommand("bobur", PASSWORD, null, UserRole.MANAGER));
+        long id = listUsers.handle().stream().filter(u -> u.username().equals("bobur")).findFirst().orElseThrow().id();
+        String mira = freshToken("mira", PASSWORD);
+
+        updateUser.handle(new UpdateUserCommand(id, null, null, null, "bobur-new-password"));
+
+        assertEquals(200, meWith(mira));
     }
 
     @Test
