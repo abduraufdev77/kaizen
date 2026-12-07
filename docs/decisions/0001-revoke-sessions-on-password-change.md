@@ -91,3 +91,62 @@ C gets 4 and not 5 for security because it revokes **all** of a user's sessions 
 ## 5. Selected alternative
 
 **C, token version.** It closes the gap the weakness is about, a password change, at the lowest cost and risk. It needs no new table, job or server, and it costs nothing per request because the user is already loaded. D and E would also give "log out this device", but at three to four times the cost and with more risk in the login path. That can be a later decision if it's needed.
+
+## 6. Results: predicted and actual
+
+### Commits
+
+| Commit | Time | What |
+|---|---|---|
+| `f738518` | 15:56:07 | Steps 1 to 5 with the predictions, before any code |
+| `d971930` | 15:57:05 | Production change (backend and frontend), existing tests not touched |
+| `2159a8c` | 15:58:34 | Two broken tests updated, 9 new tests |
+
+### Comparison
+
+| Measure | Predicted | Actual | Difference |
+|---|---|---|---|
+| Time spent (from commits) | 2 hours | 2 min 27 s from `f738518` to `2159a8c` | Far less. The code was written with an AI coding assistant (Claude Code), and the 2-hour estimate was for writing it by hand. Checking it on PostgreSQL and in the browser came after the last commit and isn't in the commit time. |
+| Lines changed, total | about +160 / −15 | **+212 / −36** | 33% more added lines |
+| Production code | about 60 lines in about 10 files | +63 / −28 in **12 files** | Close on lines; 2 more files (`TokenService` and `JpaUserAccountRepository` were in the list but not counted) |
+| Test code | about 100 lines | +149 / −8 in 5 files | 49% more: the integration tests needed helpers, and two small new test classes were added |
+| Existing tests broken | 3 | **3, the same three** | Exactly as predicted (details below) |
+| Tests passing | 129 before | **138 after, 0 failing** | +9 new tests |
+
+**Tests that broke:**
+
+1. `ChangeOwnPasswordTest` didn't compile, as predicted, because the constructor gained a `TokenService`. It also failed in a second place I didn't predict: `UserAccount.restore(...)` gained a `tokenVersion` argument and the test builds a user with it.
+2. `IdentityAccessIntegrationTest.anyUserCanChangeTheirOwnPasswordWithTheCurrentOne`: `expected:<204> but was:<200>`, as predicted.
+3. `AuditIntegrationTest.aUserChangingTheirOwnPasswordIsAuditedWithoutAnyPassword`: `expected:<204> but was:<200>`, as predicted.
+
+No other test broke, including `ArchitectureTest`.
+
+### Does it fix the weakness?
+
+The step 1 reproduction, repeated on the running app after the change:
+
+| Step | Before | After |
+|---|---|---|
+| Old token after the CEO resets the password, `GET /api/auth/me` | 200 | **401** |
+| Same token, `GET /api/accounting/accounts` | 200 | **401** |
+| Another device's token after the user changes their own password | 200 | **401** |
+| The token returned by the change (this session continues) | n/a | 200 |
+| Other users' sessions, including the CEO's | 200 | 200 |
+
+Upgrade on PostgreSQL 16, with users created by the old version: the `token_version` column was added at start-up (integer, default 0, not null) and every user started at 0. A token issued by the old version still worked after the deploy, so nobody was logged out by the upgrade.
+
+### What I didn't predict
+
+- **The CEO resetting their own password on the Users page signs the CEO out.** That page uses the CEO's user-management endpoint, which doesn't hand back a new token, so the CEO's own session ends with the old password. It's safe but surprising. A follow-up could make the Users page send the CEO to "Change password" for their own account.
+- The extra `restore(...)` compile error described above. Any change to a constructor or factory method breaks every caller, test fakes included, and I should have counted those.
+
+## 7. Would I make the same choice again?
+
+**Yes.** Alternative C closed the gap the weakness was about, a password change, for the cost of one integer column. It adds no database query per request, needs no new table, job or server, and the deploy logged nobody out. The predictions about which tests would break were exact, which confirms the change stayed as small and contained as planned.
+
+What I'd do differently:
+
+- **Count signature changes when predicting breakage.** For every constructor or factory method that changes, list all of its callers, tests included.
+- **Plan the edge cases of "who is changing whose password".** The CEO changing their own password through user management was missed.
+
+When I'd choose differently: if "log out this device" or a list of active sessions becomes a requirement, C can't do it. Then D (revoked-token list) or E (server-side sessions) is worth its three to four times higher cost, and the version number from C could stay as the "log out everywhere" switch.
